@@ -25,6 +25,10 @@ A GitHub Actions workflow runs every 10 minutes (and on manual trigger):
   upstream does not have (e.g. a missing `cache_creation_input_token_cost`);
 - an alias is skipped once upstream ships a real entry under the alias name.
 
+To force a custom price over upstream (e.g. CNY list prices that differ from
+upstream's USD prices), add `"_override_upstream": true` to that `custom_models`
+entry: all its fields then override upstream, and the flag is not written to the output.
+
 `custom_models` entries for models upstream does not provide are injected as-is.
 Bare upstream keys win over provider-prefixed ones; among `provider_sources`,
 earlier entries win.

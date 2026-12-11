@@ -278,6 +278,9 @@ def apply_aliases(data: dict, aliases: dict, upstream_keys: frozenset = frozense
     return data
 
 
+OVERRIDE_FLAG = "_override_upstream"
+
+
 def apply_custom_models(data: dict, custom: dict, upstream: dict, upstream_wins: bool) -> dict:
     """Inject custom model definitions.
 
@@ -287,15 +290,25 @@ def apply_custom_models(data: dict, custom: dict, upstream: dict, upstream_wins:
       applied where upstream does not provide that field (upstream > custom).
     - Model provided by upstream and not ``upstream_wins``: custom fields
       override (legacy behaviour).
+    - ``"_override_upstream": true`` on a custom entry: its fields override
+      upstream even when ``upstream_wins`` (the flag itself is not written).
     """
     for key, value in custom.items():
+        if isinstance(value, dict) and OVERRIDE_FLAG in value:
+            force = value.get(OVERRIDE_FLAG) is True
+            value = {k: v for k, v in value.items() if k != OVERRIDE_FLAG}
+        else:
+            force = False
         existing = data.get(key)
         if not (isinstance(existing, dict) and isinstance(value, dict)):
             data[key] = copy.deepcopy(value)
             log.info("Custom model '%s' injected.", key)
             continue
         upstream_value = upstream.get(key)
-        if upstream_wins and isinstance(upstream_value, dict):
+        if force:
+            existing.update(copy.deepcopy(value))
+            log.info("Custom model '%s' overrides upstream (%s).", key, OVERRIDE_FLAG)
+        elif upstream_wins and isinstance(upstream_value, dict):
             fill = {k: copy.deepcopy(v) for k, v in value.items() if k not in upstream_value}
             existing.update(fill)
             log.info("Custom model '%s' applied %d field(s) not provided upstream.", key, len(fill))
