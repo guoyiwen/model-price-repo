@@ -33,6 +33,13 @@ entry: all its fields then override upstream, and the flag is not written to the
 Bare upstream keys win over provider-prefixed ones; among `provider_sources`,
 earlier entries win.
 
+## New-model feed
+
+[`new-models.json`](new-models.json) is a hand-maintained LiteLLM-format file (USD per token) listing only
+the models to add. sub2api's global price catalog uses it as the default source:
+`https://raw.githubusercontent.com/guoyiwen/model-price-repo/main/new-models.json`.
+The sync workflow does not touch it.
+
 ## Configuration
 
 All settings live in [`config.json`](config.json):
